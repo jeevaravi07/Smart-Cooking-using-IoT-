@@ -1,0 +1,39 @@
+# Smart Cooking System — IoT Telemetry, Power Control & ML Temperature Forecasting
+
+An IoT-enabled smart cooking monitoring and control web application built with **Flask**, **SQLite**, and **Scikit-Learn**, containerized with **Docker** for cloud deployment on **Render**.
+
+The application fetches real-time electrical and thermal telemetry (voltage, current, power, temperature, fire status, and cooling state) from an IoT sensor REST API, enables remote manual power toggling (`ON`/`OFF`), and generates a **1-hour recursive temperature forecast** (12 steps at 5-minute intervals) using lag and rolling statistical features.
+
+---
+
+## Features
+
+- **User Authentication:** Session-based registration, login, and logout with `Werkzeug` password hashing and per-user data isolation.
+- **Live Sensor Telemetry (`/api/live`):** Real-time polling of voltage, current, power, temperature, fire detection, and cooling system status with automatic SQLite history logging.
+- **Remote Power Control (`/api/power`):** Manual relay switching (`ON` / `OFF`) via REST API integration.
+- **1-Hour ML Temperature Forecasting (`/api/predict`):** Recursive 60-minute ahead temperature prediction (5-minute intervals) engineered from historical lag values (`lag_1`–`lag_3`), rolling averages (`avg_5`, `avg_10`), rolling standard deviation (`std_5`), and cyclical time features (`hour`, `minute`, `day_of_week`).
+- **User History Management (`/history`, `/delete_history`):** View up to the last 500 sensor & forecast records or clear personal history.
+- **Health Monitoring (`/health`):** Lightweight endpoint reporting application status, loaded ML model state, and active model name.
+
+---
+
+## Project Structure
+
+```text
+.
+├── app.py                  # Main Flask application, auth, API routes & ML inference
+├── Dockerfile              # Production Docker image configured for Render ($PORT)
+├── requirements.txt        # Python dependencies + Gunicorn
+├── .dockerignore           # Excludes local virtual environments, caches & local DBs
+├── README.md               # Project documentation
+├── models/                 # Trained ML artifacts
+│   ├── best_model.pkl
+│   ├── scaler.pkl
+│   ├── feature_columns.pkl
+│   └── best_model_name.txt
+└── templates/              # Jinja2 HTML frontend templates
+    ├── index.html
+    ├── login.html
+    ├── register.html
+    ├── prediction.html
+    └── history.html

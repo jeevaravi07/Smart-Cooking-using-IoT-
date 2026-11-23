@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome | Smart Cooking System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body{background:#0B0F19;color:#E5E7EB;font-family:Arial,sans-serif}
+.panel{background:#111827;border:1px solid #263244;border-radius:18px}
+.btn-primary{background:#06B6D4;color:#06121A;font-weight:700}
+.btn-outline{border:1px solid #06B6D4;color:#06B6D4}
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+<main class="panel w-full max-w-3xl p-7 md:p-10">
+  <div class="text-center">
+    <div class="text-cyan-400 text-5xl mb-4"><i class="fa-solid fa-fire-flame-curved"></i></div>
+    <p class="text-cyan-400 text-sm font-bold tracking-widest uppercase">IoT & AI Monitoring System</p>
+    <h1 class="text-3xl md:text-4xl font-bold mt-3">Smart Cooking System</h1>
+    <p class="text-gray-400 mt-4 leading-7">Monitor cooking conditions, view sensor information and access machine-learning temperature predictions through a secure account.</p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4 mt-8">
+    <a href="/login" class="btn-primary rounded-xl p-4 text-center hover:brightness-110">
+      <i class="fa-solid fa-right-to-bracket mr-2"></i>Login
+      <span class="block text-xs mt-1 opacity-75">Already have an account</span>
+    </a>
+    <a href="/register" class="btn-outline rounded-xl p-4 text-center hover:bg-cyan-950/40">
+      <i class="fa-solid fa-user-plus mr-2"></i>Register
+      <span class="block text-xs mt-1 opacity-75">Create a new account</span>
+    </a>
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-3 mt-8">
+    <div class="bg-gray-900 rounded-xl p-4"><i class="fa-solid fa-temperature-half text-cyan-400 text-xl"></i><h2 class="font-semibold mt-3">Live Monitoring</h2><p class="text-xs text-gray-400 mt-2">Observe temperature and electrical sensor readings after login.</p></div>
+    <div class="bg-gray-900 rounded-xl p-4"><i class="fa-solid fa-brain text-teal-400 text-xl"></i><h2 class="font-semibold mt-3">AI Prediction</h2><p class="text-xs text-gray-400 mt-2">View future temperature forecasts using the trained model.</p></div>
+    <div class="bg-gray-900 rounded-xl p-4"><i class="fa-solid fa-shield-halved text-red-400 text-xl"></i><h2 class="font-semibold mt-3">Protected Access</h2><p class="text-xs text-gray-400 mt-2">Dashboard, controls and history require authentication.</p></div>
+  </div>
+
+  <p class="text-center text-xs text-gray-600 mt-8">Secure access required to open project pages and operate connected devices.</p>
+</main>
+</body>
+</html>

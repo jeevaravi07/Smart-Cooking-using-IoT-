@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: smart-cooking-system
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /app/smart_cooking.db
