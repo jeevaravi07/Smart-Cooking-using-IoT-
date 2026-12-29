@@ -41,13 +41,7 @@ app.secret_key = os.environ.get(
     "smart-cooking-development-secret-change-before-deployment"
 )
 
-app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = (
-    os.environ.get("RENDER") == "true"
-    or os.environ.get("COOKIE_SECURE", "0") == "1"
-)
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+
 
 
 # ============================================================
