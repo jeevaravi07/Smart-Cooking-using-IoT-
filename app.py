@@ -29,11 +29,6 @@ from werkzeug.security import (
     check_password_hash
 )
 
-
-# ============================================================
-# FLASK CONFIGURATION
-# ============================================================
-
 app = Flask(__name__)
 
 app.secret_key = os.environ.get(
@@ -41,12 +36,13 @@ app.secret_key = os.environ.get(
     "smart-cooking-development-secret-change-before-deployment"
 )
 
-
-
-
-# ============================================================
-# PROJECT PATHS
-# ============================================================
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("RENDER") == "true"
+    or os.environ.get("COOKIE_SECURE", "0") == "1"
+)
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -59,12 +55,6 @@ MODEL_DIR = os.path.join(
     BASE_DIR,
     "models"
 )
-
-
-# ============================================================
-# SENSOR AND POWER API
-# ============================================================
-
 SENSOR_API = (
     "https://aislyntech.com/Api/smart-cooking/get-sensor-data.php"
 )
@@ -74,11 +64,6 @@ POWER_API = (
 )
 
 API_TIMEOUT = 15
-
-
-# ============================================================
-# MACHINE LEARNING MODEL PATHS
-# ============================================================
 
 MODEL_PATH = os.path.join(
     MODEL_DIR,
@@ -100,19 +85,9 @@ MODEL_NAME_PATH = os.path.join(
     "best_model_name.txt"
 )
 
-
-# ============================================================
-# LOGGING
-# ============================================================
-
 logging.basicConfig(level=logging.INFO)
 
 logger = logging.getLogger(__name__)
-
-
-# ============================================================
-# GLOBAL MODEL VARIABLES
-# ============================================================
 
 model = None
 scaler = None
@@ -133,11 +108,6 @@ DEFAULT_FEATURES = [
     "day_of_week"
 ]
 
-
-# ============================================================
-# DATABASE CONNECTION
-# ============================================================
-
 def get_db_connection():
 
     db_dir = os.path.dirname(os.path.abspath(DATABASE_PATH))
@@ -149,11 +119,6 @@ def get_db_connection():
     connection.row_factory = sqlite3.Row
 
     return connection
-
-
-# ============================================================
-# DATABASE INITIALIZATION
-# ============================================================
 
 def initialize_database():
 
@@ -226,11 +191,6 @@ def initialize_database():
 
     logger.info("Database initialized successfully at %s", DATABASE_PATH)
 
-
-# ============================================================
-# LOGIN REQUIRED DECORATOR
-# ============================================================
-
 def login_required(function):
 
     @wraps(function)
@@ -251,22 +211,12 @@ def login_required(function):
 
     return decorated_function
 
-
-# ============================================================
-# PASS USERNAME TO HTML TEMPLATES
-# ============================================================
-
 @app.context_processor
 def inject_user():
 
     return {
         "logged_in_username": session.get("username")
     }
-
-
-# ============================================================
-# LOAD MACHINE LEARNING MODEL
-# ============================================================
 
 def load_ml_model():
 
@@ -335,11 +285,6 @@ def load_ml_model():
 
         return False
 
-
-# ============================================================
-# REGISTRATION PAGE
-# ============================================================
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -366,7 +311,6 @@ def register():
         )
 
         # VALIDATION
-
         if not email or not username or not password or not confirm_password:
 
             flash(
@@ -469,11 +413,6 @@ def register():
 
     return render_template("register.html")
 
-
-# ============================================================
-# LOGIN PAGE
-# ============================================================
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -543,11 +482,6 @@ def login():
 
     return render_template("login.html")
 
-
-# ============================================================
-# LOGOUT
-# ============================================================
-
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
@@ -561,32 +495,17 @@ def logout():
 
     return redirect(url_for("login"))
 
-
-# ============================================================
-# INDEX PAGE - PROJECT DETAILS
-# ============================================================
-
 @app.route("/")
 @login_required
 def index():
 
     return render_template("index.html")
 
-
-# ============================================================
-# PREDICTION PAGE
-# ============================================================
-
 @app.route("/prediction")
 @login_required
 def prediction():
 
     return render_template("prediction.html")
-
-
-# ============================================================
-# HISTORY PAGE
-# ============================================================
 
 @app.route("/history")
 @login_required
@@ -632,11 +551,6 @@ def history():
         "history.html",
         rows=history_records
     )
-
-
-# ============================================================
-# FETCH SENSOR API DATA
-# ============================================================
 
 def fetch_sensor_data():
 
@@ -695,11 +609,6 @@ def fetch_sensor_data():
             f"Unable to fetch sensor data: {error}"
         )
 
-
-# ============================================================
-# SAVE HISTORY
-# ============================================================
-
 def save_history(sensor, prediction_data=None):
 
     timestamp = datetime.now().strftime(
@@ -751,11 +660,6 @@ def save_history(sensor, prediction_data=None):
 
         ))
 
-
-# ============================================================
-# GET RECENT TEMPERATURE VALUES
-# ============================================================
-
 def get_recent_temperatures(
     current_temperature,
     limit=10
@@ -798,11 +702,6 @@ def get_recent_temperatures(
         )
 
     return temperatures[-limit:]
-
-
-# ============================================================
-# CREATE ML FEATURES
-# ============================================================
 
 def create_features(
     temperatures,
@@ -859,11 +758,6 @@ def create_features(
 
     return features
 
-
-# ============================================================
-# PREDICT TEMPERATURE
-# ============================================================
-
 def predict_temperature(
     temperatures,
     prediction_time
@@ -896,9 +790,6 @@ def predict_temperature(
 
     model_input = input_data
 
-    # Apply scaling only for Linear Regression,
-    # matching the described training configuration.
-
     if (
         scaler is not None
         and "linear" in str(model_name).lower()
@@ -924,11 +815,6 @@ def predict_temperature(
 
     return predicted_temperature
 
-
-# ============================================================
-# GENERATE ONE-HOUR TEMPERATURE FORECAST
-# ============================================================
-
 def predict_next_hour(current_temperature):
 
     temperatures = get_recent_temperatures(
@@ -944,8 +830,6 @@ def predict_next_hour(current_temperature):
     forecast = []
 
     now = datetime.now()
-
-    # 12 steps x 5 minutes = 60 minutes
 
     for step in range(1, 13):
 
@@ -981,11 +865,6 @@ def predict_next_hour(current_temperature):
 
     return forecast
 
-
-# ============================================================
-# LIVE SENSOR API
-# ============================================================
-
 @app.route("/api/live", methods=["GET"])
 @login_required
 def api_live():
@@ -993,8 +872,6 @@ def api_live():
     try:
 
         sensor = fetch_sensor_data()
-
-        # Save one reading for this request.
 
         save_history(sensor)
 
@@ -1023,11 +900,6 @@ def api_live():
             "message": str(error)
 
         }), 502
-
-
-# ============================================================
-# MANUAL POWER CONTROL
-# ============================================================
 
 @app.route("/api/power", methods=["POST"])
 @login_required
@@ -1103,11 +975,6 @@ def api_power():
 
         }), 502
 
-
-# ============================================================
-# TEMPERATURE PREDICTION API
-# ============================================================
-
 @app.route(
     "/api/predict",
     methods=["GET", "POST"]
@@ -1145,8 +1012,6 @@ def api_predict():
             for item in forecast
 
         ]
-
-        # Save sensor and prediction together once.
 
         save_history(
             sensor,
@@ -1198,11 +1063,6 @@ def api_predict():
 
         }), 500
 
-
-# ============================================================
-# DELETE LOGGED-IN USER'S HISTORY
-# ============================================================
-
 @app.route(
     "/delete_history",
     methods=["POST"]
@@ -1211,7 +1071,6 @@ def api_predict():
 def delete_history():
 
     try:
-
         with get_db_connection() as connection:
 
             connection.execute("""
@@ -1243,11 +1102,6 @@ def delete_history():
 
         }), 500
 
-
-# ============================================================
-# HEALTH CHECK
-# ============================================================
-
 @app.route("/health")
 def health():
 
@@ -1263,18 +1117,8 @@ def health():
 
     })
 
-
-# ============================================================
-# INITIALIZE ON IMPORT (REQUIRED FOR GUNICORN / RENDER)
-# ============================================================
-
 initialize_database()
 model_loaded = load_ml_model()
-
-
-# ============================================================
-# APPLICATION START (LOCAL DEVELOPMENT)
-# ============================================================
 
 if __name__ == "__main__":
 
